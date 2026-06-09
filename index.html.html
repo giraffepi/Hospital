@@ -1,0 +1,334 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>병동재무관리 시스템</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --felt:#0d2a21; --felt-2:#103428; --panel:#16402f; --panel-2:#1c4c39;
+    --rail:#2a5d46; --line:#27513d;
+    --gold:#d4af52; --gold-soft:#e6cd86;
+    --chip-red:#c2483b;
+    --win:#5fd99a; --loss:#f0796f; --even:#9bb6a8;
+    --ink:#f3ecd6; --ink-dim:#a8c2b3; --ink-faint:#79988a;
+    --shadow:0 8px 24px rgba(0,0,0,.32);
+    font-synthesis:none;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{
+    font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+    background:radial-gradient(130% 75% at 50% -10%, #15523c 0%, var(--felt) 55%, #081e17 100%);
+    background-attachment:fixed;
+    color:var(--ink); min-height:100vh; padding:14px 12px 48px;
+  }
+  .tnum{font-variant-numeric:tabular-nums; font-feature-settings:"tnum" 1}
+  .wrap{max-width:540px; margin:0 auto}
+
+  header{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:16px}
+  .title{display:flex; align-items:center; gap:10px; min-width:0}
+  .mark{width:34px; height:34px; flex:0 0 auto; border-radius:9px; background:rgba(212,175,82,.14);
+    border:1px solid rgba(212,175,82,.35); display:grid; place-items:center; color:var(--gold); font-size:19px; font-weight:800}
+  h1{font-size:19px; font-weight:800; letter-spacing:-.02em; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .sub{font-size:11.5px; color:var(--ink-faint); margin-top:2px}
+  .ghost{flex:0 0 auto; background:transparent; border:1px solid var(--rail); color:var(--ink-dim);
+    border-radius:10px; padding:10px 12px; font:inherit; font-size:13px; font-weight:700; cursor:pointer; min-height:42px}
+  .ghost:active{background:#143a2c}
+
+  .settings{background:linear-gradient(180deg,var(--panel),var(--felt-2));
+    border:1px solid var(--line); border-radius:14px; padding:12px;
+    display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; box-shadow:var(--shadow)}
+  .field{display:flex; flex-direction:column; gap:5px}
+  .field label{font-size:11px; color:var(--ink-faint); font-weight:600}
+  input[type=text],input[type=number]{width:100%; background:#0c2219; border:1px solid var(--line); color:var(--ink);
+    border-radius:9px; padding:11px 12px; font:inherit; font-weight:700; font-size:16px; font-variant-numeric:tabular-nums}
+  input:focus{outline:none; border-color:var(--gold); box-shadow:0 0 0 2px rgba(212,175,82,.18)}
+
+  .sec-head{display:flex; align-items:baseline; justify-content:space-between; margin:0 2px 10px}
+  .sec-head h2{font-size:14px; font-weight:700; margin:0; color:var(--gold-soft); letter-spacing:.02em}
+  .sec-head .count{font-size:12px; color:var(--ink-faint); font-weight:600}
+
+  .players{display:flex; flex-direction:column; gap:10px}
+  .card{position:relative; background:linear-gradient(180deg,var(--panel),var(--felt-2));
+    border:1px solid var(--line); border-radius:14px; padding:13px; box-shadow:0 4px 14px rgba(0,0,0,.2)}
+  .card .nm input{font-weight:800; padding-right:42px}
+  .duo{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:11px}
+  .duo .field label{margin-bottom:1px}
+  .stepper{display:flex; gap:7px}
+  .stepper button{width:46px; flex:0 0 auto; border:1px solid var(--line); background:#0c2219; color:var(--gold-soft);
+    border-radius:9px; font-size:22px; font-weight:700; cursor:pointer; line-height:1}
+  .stepper button:active{background:#143a2c}
+  .stepper input{text-align:center; padding-left:4px; padding-right:4px}
+  .netbar{display:flex; align-items:center; justify-content:space-between; margin-top:12px;
+    padding:10px 12px; border-radius:10px; background:#0c2219; border:1px solid var(--line)}
+  .netbar .k{font-size:12px; color:var(--ink-faint); font-weight:600}
+  .netbar .v{font-size:20px; font-weight:800; font-variant-numeric:tabular-nums}
+  .pos{color:var(--win)} .neg{color:var(--loss)} .zero{color:var(--even)}
+  .rmv{position:absolute; right:11px; top:11px; width:30px; height:30px; border-radius:50%;
+    border:1px solid var(--line); background:rgba(12,34,25,.6); color:var(--ink-faint); font-size:17px; cursor:pointer; line-height:1}
+  .rmv:active{border-color:var(--loss); color:var(--loss)}
+  .add{margin-top:12px; width:100%; padding:14px; border-radius:12px; cursor:pointer; min-height:48px;
+    background:transparent; border:1.5px dashed var(--rail); color:var(--ink-dim); font:inherit; font-weight:700; font-size:15px}
+  .add:active{border-color:var(--gold); color:var(--gold-soft)}
+
+  .summary{margin-top:22px; display:flex; flex-direction:column; gap:13px}
+  .block{background:linear-gradient(180deg,var(--panel),var(--felt-2));
+    border:1px solid var(--line); border-radius:15px; padding:15px; box-shadow:var(--shadow)}
+  .block h3{margin:0 0 12px; font-size:12px; font-weight:700; color:var(--gold-soft); letter-spacing:.05em; text-transform:uppercase}
+  .stats{display:flex; flex-direction:column; gap:8px}
+  .stat{display:flex; justify-content:space-between; align-items:baseline; background:#0c2219;
+    border:1px solid var(--line); border-radius:10px; padding:11px 13px}
+  .stat .k{font-size:12.5px; color:var(--ink-faint); font-weight:600}
+  .stat .v{font-size:19px; font-weight:800; font-variant-numeric:tabular-nums}
+
+  .checkrow{display:flex; align-items:center; gap:9px; margin-top:11px; font-size:13px; font-weight:600;
+    padding:11px 12px; border-radius:10px; border:1px solid var(--line); background:#0c2219; flex-wrap:wrap}
+  .badge{font-size:11px; font-weight:800; padding:3px 9px; border-radius:999px}
+  .badge.ok{background:rgba(95,217,154,.16); color:var(--win)}
+  .badge.bad{background:rgba(240,121,111,.16); color:var(--loss)}
+  .checkrow .why{color:var(--ink-faint); font-weight:500; width:100%; font-size:12px; margin-top:2px}
+
+  .pot{display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:15px; font-weight:700; font-variant-numeric:tabular-nums}
+  .pot .op{color:var(--ink-faint); font-weight:600}
+  .pot .pill{background:#0c2219; border:1px solid var(--line); border-radius:9px; padding:7px 11px}
+  .pot .pill small{display:block; font-size:10px; color:var(--ink-faint); font-weight:600; margin-bottom:1px}
+  .pot .eq{color:var(--gold); font-size:20px}
+  .pot .total{background:rgba(212,175,82,.14); border-color:rgba(212,175,82,.4); color:var(--gold-soft)}
+  .note{font-size:12px; color:var(--ink-faint); margin-top:10px; line-height:1.5}
+
+  table{width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums}
+  th,td{padding:10px 6px; text-align:right; font-size:14px; border-bottom:1px solid var(--line)}
+  th{font-size:11px; color:var(--ink-faint); font-weight:600; text-transform:uppercase}
+  th:first-child,td:first-child{text-align:left}
+  tr:last-child td{border-bottom:none}
+  td.nm{font-weight:700}
+  .rank{display:inline-flex; width:20px; height:20px; border-radius:50%; align-items:center; justify-content:center;
+    font-size:11px; font-weight:800; margin-right:7px; background:var(--chip-red); color:#fff; vertical-align:middle}
+  .rank.r2{background:#7d5a2e}
+  .settle .pay{font-weight:800}
+  .settle .lbl{font-size:11px; color:var(--ink-faint); font-weight:600; margin-left:5px}
+  .foot{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:13px}
+  .foot .stat{flex-direction:column; align-items:center; gap:3px; text-align:center}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="title">
+      <div class="mark">✚</div>
+      <div style="min-width:0">
+        <h1>병동재무관리 시스템</h1>
+        <div class="sub">입력하면 바로 정산</div>
+      </div>
+    </div>
+    <button class="ghost" id="reset">새 게임</button>
+  </header>
+
+  <div class="settings">
+    <div class="field"><label>바이인 단위</label><input type="number" inputmode="numeric" id="unit" min="1"></div>
+    <div class="field"><label>타임비</label><input type="number" inputmode="numeric" id="timeFee" min="0"></div>
+    <div class="field"><label>게임비</label><input type="number" inputmode="numeric" id="gameFee" min="0"></div>
+    <div class="field"><label>위너 공제율 (%)</label><input type="number" inputmode="numeric" id="rake" min="0" max="100"></div>
+  </div>
+
+  <div class="sec-head"><h2>플레이어</h2><span class="count" id="pcount"></span></div>
+  <div class="players" id="players"></div>
+  <button class="add" id="addBtn">+ 플레이어 추가</button>
+
+  <div class="summary">
+    <div class="block">
+      <h3>합계 · 검증</h3>
+      <div class="stats">
+        <div class="stat"><span class="k">총 바이인</span><span class="v tnum" id="sumIn">0</span></div>
+        <div class="stat"><span class="k">총 아웃칩</span><span class="v tnum" id="sumOut">0</span></div>
+        <div class="stat"><span class="k">칩 정합 (합계 손익)</span><span class="v tnum" id="sumNet">0</span></div>
+      </div>
+      <div class="checkrow" id="balRow">
+        <span class="badge" id="balBadge"></span>
+        <span id="balText"></span>
+        <span class="why" id="balWhy"></span>
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>공제 풀 (루저 환급 재원)</h3>
+      <div class="pot">
+        <span class="pill"><small>타임비</small><span id="potTime">0</span></span>
+        <span class="op">+</span>
+        <span class="pill"><small>공제비 합</small><span id="potRake">0</span></span>
+        <span class="op">−</span>
+        <span class="pill"><small>게임비</small><span id="potGame">0</span></span>
+        <span class="eq">=</span>
+        <span class="pill total"><small>공제금액</small><span id="potTotal">0</span></span>
+      </div>
+      <div class="note" id="potNote"></div>
+    </div>
+
+    <div class="block">
+      <h3>TOP 2 루징 환급</h3>
+      <table><thead><tr><th>플레이어</th><th>루징</th><th>비율</th><th>환급</th></tr></thead>
+      <tbody id="loserBody"></tbody></table>
+    </div>
+
+    <div class="block">
+      <h3>최종 정산</h3>
+      <table class="settle"><thead><tr><th>플레이어</th><th>순손익</th><th>환급</th><th>최종</th></tr></thead>
+      <tbody id="settleBody"></tbody></table>
+      <div class="foot">
+        <div class="stat"><span class="k">받을 합계</span><span class="v tnum pos" id="totGet">0</span></div>
+        <div class="stat"><span class="k">낼 합계</span><span class="v tnum neg" id="totPay">0</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const KEY='ward_settle_v1';
+let state;
+const defaults = ()=>({
+  settings:{unit:100, timeFee:30, gameFee:20, rake:10},
+  players:[{n:'A',b:100,o:0},{n:'B',b:100,o:0},{n:'C',b:100,o:0},{n:'D',b:100,o:0}]
+});
+async function load(){ state=defaults(); }
+let saveT;
+function save(){}
+
+const fmt = n => (Math.round(n*10)/10).toLocaleString('ko-KR');
+const fmtS = n => (n>0?'+':'') + fmt(n);
+
+function compute(){
+  const s=state.settings, r=Math.max(0,Math.min(100,s.rake||0))/100;
+  const rows=state.players.map(p=>{
+    const net=(p.o||0)-(p.b||0);
+    const win=net>0?Math.floor(net*(1-r)):0;
+    return {...p, net, win, rake:net>0?net-win:0};
+  });
+  const sumIn=rows.reduce((a,p)=>a+(p.b||0),0);
+  const sumOut=rows.reduce((a,p)=>a+(p.o||0),0);
+  const rakeSum=rows.reduce((a,p)=>a+p.rake,0);
+  const pot=(s.timeFee||0)+rakeSum-(s.gameFee||0);
+  const top=rows.filter(p=>p.net<0).sort((a,b)=>a.net-b.net).slice(0,2);
+  const lossSum=top.reduce((a,p)=>a-p.net,0);
+  let reb={};
+  if(pot>0 && lossSum>0){
+    if(top.length===1) reb[top[0].n]=pot;
+    else{ const r1=Math.round(pot*((-top[0].net)/lossSum)); reb[top[0].n]=r1; reb[top[1].n]=pot-r1; }
+  }
+  rows.forEach(p=>{ p.rebate=reb[p.n]||0; p.final=p.net>0?p.win:p.net+p.rebate; });
+  return {rows,sumIn,sumOut,sumNet:sumOut-sumIn,rakeSum,pot,top,lossSum};
+}
+
+// build the player cards (structure) — only when players are added/removed
+function renderPlayers(){
+  const box=document.getElementById('players'); box.innerHTML='';
+  state.players.forEach((p,i)=>{
+    const el=document.createElement('div'); el.className='card';
+    el.innerHTML=`
+      <div class="nm field"><label>이름</label><input type="text" data-i="${i}" data-f="n" value="${esc(p.n)}" placeholder="이름"></div>
+      <div class="duo">
+        <div class="field"><label>바이인</label>
+          <div class="stepper">
+            <button data-i="${i}" data-act="dec">−</button>
+            <input type="number" inputmode="numeric" data-i="${i}" data-f="b" value="${p.b||0}">
+            <button data-i="${i}" data-act="inc">+</button>
+          </div>
+        </div>
+        <div class="field"><label>아웃칩</label><input type="number" inputmode="numeric" data-i="${i}" data-f="o" value="${p.o||0}"></div>
+      </div>
+      <div class="netbar"><span class="k">순손익</span><span class="v" data-net="${i}">0</span></div>
+      <button class="rmv" data-i="${i}" data-act="rm" title="삭제">×</button>`;
+    box.appendChild(el);
+  });
+  document.getElementById('pcount').textContent=state.players.length+'명';
+}
+
+// recompute + refresh DISPLAYS only — never touches input values (so typing isn't interrupted)
+function update(){
+  const s=state.settings, c=compute();
+  // per-player net (target the span, leave inputs alone)
+  c.rows.forEach((row,i)=>{
+    const el=document.querySelector(`[data-net="${i}"]`); if(!el)return;
+    el.textContent=fmtS(row.net);
+    el.className='v '+(row.net>0?'pos':row.net<0?'neg':'zero');
+  });
+  setText('sumIn',fmt(c.sumIn)); setText('sumOut',fmt(c.sumOut));
+  const sn=document.getElementById('sumNet'); sn.textContent=fmtS(c.sumNet);
+  sn.className='v tnum '+(c.sumNet===0?'zero':'neg');
+
+  const want=c.sumOut+(s.timeFee||0), ok=c.sumIn===want;
+  const badge=document.getElementById('balBadge');
+  badge.className='badge '+(ok?'ok':'bad'); badge.textContent=ok?'정합':'불일치';
+  setText('balText','총바이인 = 아웃칩 + 타임비');
+  setText('balWhy', ok?`${fmt(c.sumIn)} = ${fmt(c.sumOut)} + ${fmt(s.timeFee||0)}`
+    :`${fmt(c.sumIn)} ≠ ${fmt(want)}  (차이 ${fmtS(c.sumIn-want)})`);
+
+  setText('potTime',fmt(s.timeFee||0)); setText('potRake',fmt(c.rakeSum));
+  setText('potGame',fmt(s.gameFee||0)); setText('potTotal',fmt(c.pot));
+  const pn=document.getElementById('potNote');
+  pn.textContent = c.pot<=0 ? '공제금액이 0 이하라 환급이 없습니다.'
+    : c.top.length===0 ? '루저가 없어 환급 대상이 없습니다.'
+    : c.top.length===1 ? '루저가 1명이라 공제금액 전액을 환급합니다.'
+    : '가장 많이 잃은 2명에게 손실 비율대로 나눠 환급합니다.';
+
+  const lb=document.getElementById('loserBody'); lb.innerHTML='';
+  if(c.top.length===0) lb.innerHTML='<tr><td colspan="4" style="color:var(--ink-faint);text-align:center">루저 없음</td></tr>';
+  c.top.forEach((p,idx)=>{
+    const ratio=c.lossSum>0?(-p.net)/c.lossSum:0;
+    lb.insertAdjacentHTML('beforeend',
+      `<tr><td class="nm"><span class="rank ${idx?'r2':''}">${idx+1}</span>${esc(p.n)}</td>
+       <td class="neg">${fmt(-p.net)}</td><td>${(ratio*100).toFixed(1)}%</td><td class="pos">${fmt(p.rebate)}</td></tr>`);
+  });
+
+  const sb=document.getElementById('settleBody'); sb.innerHTML=''; let get=0,pay=0;
+  [...c.rows].sort((a,b)=>b.final-a.final).forEach(p=>{
+    if(p.final>0)get+=p.final; if(p.final<0)pay+=-p.final;
+    const fcls=p.final>0?'pos':p.final<0?'neg':'zero', lbl=p.final>0?'받음':p.final<0?'냄':'';
+    sb.insertAdjacentHTML('beforeend',
+      `<tr><td class="nm">${esc(p.n)}</td>
+       <td class="${p.net>0?'pos':p.net<0?'neg':'zero'}">${fmtS(p.net)}</td>
+       <td class="pos">${p.rebate?'+'+fmt(p.rebate):'—'}</td>
+       <td><span class="pay ${fcls}">${fmtS(p.final)}</span><span class="lbl">${lbl}</span></td></tr>`);
+  });
+  setText('totGet',fmt(get)); setText('totPay',fmt(pay));
+  save();
+}
+
+function renderAll(){
+  const s=state.settings;
+  setVal('unit',s.unit); setVal('timeFee',s.timeFee); setVal('gameFee',s.gameFee); setVal('rake',s.rake);
+  renderPlayers(); update();
+}
+
+function esc(s){return String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+function setText(id,t){const e=document.getElementById(id); if(e)e.textContent=t}
+function setVal(id,v){const e=document.getElementById(id); if(document.activeElement!==e) e.value=v}
+
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.i!==undefined && t.dataset.f){
+    const i=+t.dataset.i, f=t.dataset.f;
+    if(f==='n'){ state.players[i].n=t.value; save(); }       // name: no recompute, keep cursor
+    else{ state.players[i][f]=t.value===''?0:(parseFloat(t.value)||0); update(); } // numbers: refresh displays only
+    return;
+  }
+  if(['unit','timeFee','gameFee','rake'].includes(t.id)){
+    state.settings[t.id]=t.value===''?0:(parseFloat(t.value)||0); update();
+  }
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]'); if(!b)return;
+  const i=+b.dataset.i, act=b.dataset.act, unit=state.settings.unit||100;
+  if(act==='inc') state.players[i].b=(state.players[i].b||0)+unit;
+  if(act==='dec') state.players[i].b=Math.max(0,(state.players[i].b||0)-unit);
+  if(act==='rm') state.players.splice(i,1);
+  renderPlayers(); update();   // value changed structurally → rebuild cards
+});
+document.getElementById('addBtn').onclick=()=>{
+  const n=state.players.length;
+  state.players.push({n:n<26?String.fromCharCode(65+n):'P'+(n+1), b:state.settings.unit||100, o:0});
+  renderPlayers(); update();
+};
+document.getElementById('reset').onclick=()=>{
+  if(confirm('새 게임을 시작할까요? 현재 입력이 모두 지워집니다.')){ state=defaults(); renderAll(); }
+};
+
+load().then(renderAll);
+</script>
